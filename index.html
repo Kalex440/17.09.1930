@@ -732,6 +732,34 @@ function importData(){
 }
 
 /* =========================================================
+   TEMPS DE CONCENTRATION — synchronisé avec le Pomodoro du site DCG
+   Les deux sites sont sur kalex440.github.io : ils partagent le même
+   stockage du navigateur. Le site DCG écrit dcg.focus.AAAA-MM-JJ (secondes).
+   ========================================================= */
+const DCG_URL = 'https://kalex440.github.io/DCG-/#/methodes';
+const readLS = k => { try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } };
+function dcgSeconds(d){
+  const s = readLS('dcg.focus.' + iso(d));
+  if(typeof s === 'number') return s;
+  const n = readLS('dcg.pomodoro.' + iso(d));            // anciens jours : nombre de pomodoros
+  if(typeof n === 'number') return n * (readLS('dcg.pomodoro.mode')==='50/10' ? 50 : 25) * 60;
+  return 0;
+}
+function fmtDur(sec){
+  const m = Math.round(sec/60), h = Math.floor(m/60);
+  return h ? `${h} h ${String(m%60).padStart(2,'0')} min` : `${m} min`;
+}
+function focusStats(){
+  const today = dcgSeconds(TODAY);
+  const yest = dcgSeconds(new Date(Y, M, TODAY.getDate()-1));
+  let week = 0;
+  for(let i=0;i<=dowMon(TODAY);i++) week += dcgSeconds(new Date(Y, M, TODAY.getDate()-i));
+  return {today, diff: today - yest, week};
+}
+addEventListener('storage', e=>{ if(e.key && e.key.startsWith('dcg.')) renderStats(); });
+setInterval(()=>renderStats(), 60000);
+
+/* =========================================================
    STATISTIQUES (calculées à partir de tes données)
    ========================================================= */
 function renderStats(){
@@ -739,21 +767,23 @@ function renderStats(){
   const ti = dowMon(TODAY);
   const hDone = DB.habits.filter(h=>h.w[ti]).length;
   const gDone = DB.goals.filter(g=>g.p>=100).length;
+  const F = focusStats();
   const gAvg = DB.goals.length ? Math.round(DB.goals.reduce((s,g)=>s+Number(g.p),0)/DB.goals.length) : 0;
   const cards = [
     {sec:'tasks', b:'#B51A2B', i:'clip', si:'clip', l:'Tâches du jour', v:DB.tasks.length, f:`<b>↑ ${done} terminée${done>1?'s':''}</b>`},
     {sec:'habits', b:'#541A2E', i:'shield', si:'check', l:'Habitudes du jour', v:`${hDone}/${DB.habits.length}`, f:`<span>${cap(DOW[ti].toLowerCase())}. — coche-les plus bas</span>`},
     {sec:'goals', b:'#384358', i:'check', si:'check', l:'Objectifs atteints', v:`${gDone}/${DB.goals.length}`, f:`<div class="bar"><i style="width:${gAvg}%;background:#FFA586"></i></div><span style="color:#cfd5e6">${gAvg}%</span>`},
-    {sec:'tasks', b:'#FFA586', i:'rocket', si:'clock', l:'Temps de concentration', v:esc(DB.settings.focus), f:`<b>↑ ${esc(DB.settings.focusDelta)}</b>`, edit:true}
+    {sec:'tasks', b:'#FFA586', i:'rocket', si:'clock', l:'Concentration DCG aujourd\'hui', v:fmtDur(F.today),
+     f: F.today||F.week ? `<b>${F.diff>=0?'↑':'↓'} ${fmtDur(Math.abs(F.diff))}</b> vs hier · semaine : ${fmtDur(F.week)}` : `<span>Lance le Pomodoro sur ton site DCG ↗</span>`, edit:true}
   ];
   $('stats').innerHTML = cards.map((c,k)=>`
-    <div class="card stat ${c.edit?'ed':''}" data-sec="${c.sec}" ${c.edit?'id="focusCard" title="Modifier"':''}>
+    <div class="card stat ${c.edit?'ed':''}" data-sec="${c.sec}" ${c.edit?'id="focusCard" title="Ouvrir le Pomodoro du site DCG"':''}>
       <div class="row"><div class="badge" style="background:${c.b}">${icon(c.i)}</div><span style="color:#FFA586">${icon(c.si,'style="width:22px;height:22px"')}</span></div>
       <div class="label">${c.l}</div>
       <div class="value">${c.v}</div>
       <div class="foot">${c.f}</div>
     </div>`).join('');
-  $('focusCard').onclick = ()=>setFields('Temps de concentration', [['focus','Temps total'],['focusDelta','Progression']]);
+  $('focusCard').onclick = ()=>window.open(DCG_URL, '_blank', 'noopener');
 }
 
 /* =========================================================

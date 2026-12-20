@@ -258,6 +258,19 @@ body.locked .lock{display:grid}
 .modal .rangeval{float:right;color:var(--text)}
 .modal .sep{border-top:1px solid var(--line2);margin:18px 0 4px}
 .modal .linkbtn{font-size:12px;color:#FFA586;text-decoration:underline;margin-top:8px;display:inline-block}
+
+/* ---------- Vue par rubrique ---------- */
+.app[data-view]{grid-template-columns:190px minmax(0,1fr);grid-template-areas:none}
+.app[data-view] .side{grid-area:auto;grid-column:1;grid-row:1 / span 6}
+.app[data-view] .hero,.app[data-view] .stats,.app[data-view] .cal,.app[data-view] .right,.app[data-view] .bottom{grid-area:auto;grid-column:2}
+.app[data-view] .stats{grid-template-columns:repeat(auto-fit,minmax(220px,340px))}
+.app[data-view] .right{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+.app[data-view] .right > .card{flex:1 1 380px}
+.app[data-view] .bottom,.app[data-view] .bottom .row2{grid-template-columns:1fr}
+.app[data-view] .bottom .row2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.app[data-view="cal"] .day{min-height:105px}
+.app[data-view] .notes li,.app[data-view] .task span{font-size:13px}
+@media (max-width:1100px){.app[data-view]{grid-template-columns:1fr}.app[data-view] .hero,.app[data-view] .stats,.app[data-view] .cal,.app[data-view] .right,.app[data-view] .bottom{grid-column:1}}
 </style>
 </head>
 <body class="locked">
@@ -361,7 +374,7 @@ body.locked .lock{display:grid}
   <section class="stats" id="stats"></section>
 
   <!-- ================= CALENDRIER ================= -->
-  <section class="card cal">
+  <section class="card cal" data-sec="cal">
     <div class="card-h">
       <span style="color:#FFA586"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span>
       <h3>Calendrier</h3>
@@ -374,7 +387,7 @@ body.locked .lock{display:grid}
 
   <!-- ================= COLONNE DROITE ================= -->
   <aside class="right">
-    <div class="card">
+    <div class="card" data-sec="tasks">
       <div class="card-h">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l7-7M16 5h3v3"/></svg>
         <h3>Focus du jour</h3>
@@ -383,7 +396,7 @@ body.locked .lock{display:grid}
       <form class="add" id="addTask"><span>+</span><input placeholder="Ajouter une tâche" id="taskInput"></form>
     </div>
 
-    <div class="card notes">
+    <div class="card notes" data-sec="notes">
       <div class="card-h">
         <svg class="ico" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>
         <h3>Notes rapides</h3>
@@ -392,7 +405,7 @@ body.locked .lock{display:grid}
       <form class="add" id="addNote" style="margin-top:16px"><span>+</span><input placeholder="Nouvelle note" id="noteInput"></form>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="notes">
       <div class="card-h">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2l8 4.5v9L12 22l-8-6.5v-9z"/><circle cx="12" cy="12" r="3"/></svg>
         <h3>Carte de motivation</h3>
@@ -410,7 +423,7 @@ body.locked .lock{display:grid}
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="goals">
       <div class="card-h">
         <svg class="ico" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
         <h3>Objectifs de la semaine</h3>
@@ -422,7 +435,7 @@ body.locked .lock{display:grid}
 
   <!-- ================= BAS DE PAGE ================= -->
   <section class="bottom">
-    <div class="card">
+    <div class="card" data-sec="habits">
       <div class="card-h">
         <span><svg class="ico" viewBox="0 0 24 24" style="fill:#FFA586;stroke:#FFA586"><path d="M20 4C10 4 4 10 4 20c4-6 8-9 13-10-4 2-7 5-9 9 8 0 12-6 12-15z"/></svg></span>
         <h3>Suivi des habitudes</h3>
@@ -432,7 +445,7 @@ body.locked .lock{display:grid}
       <p class="hint">Clique sur un nom pour le modifier, sur un rond pour cocher.</p>
     </div>
 
-    <div class="card">
+    <div class="card" data-sec="goals">
       <div class="card-h">
         <span style="color:#FFA586"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
         <h3>Vue des objectifs</h3>
@@ -442,7 +455,7 @@ body.locked .lock{display:grid}
     </div>
 
     <div class="row2">
-      <div class="card">
+      <div class="card" data-sec="journal">
         <div class="card-h">
           <svg class="ico" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h6v18H5a2 2 0 01-2-2zM21 5a2 2 0 00-2-2h-6v18h6a2 2 0 002-2z"/></svg>
           <h3>Journal</h3>
@@ -450,7 +463,7 @@ body.locked .lock{display:grid}
         </div>
         <div id="journal"></div>
       </div>
-      <div class="card qcard ed" id="qcard" title="Modifier">
+      <div class="card qcard ed" id="qcard" title="Modifier" data-sec="journal">
         <svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice">
           <defs><radialGradient id="qbg" cx=".75" cy=".5" r=".8"><stop offset="0" stop-color="#541A2E"/><stop offset="1" stop-color="#151E2F"/></radialGradient></defs>
           <rect width="200" height="180" fill="url(#qbg)"/>
@@ -630,16 +643,34 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 /* =========================================================
    BARRE LATÉRALE & TEXTES
    ========================================================= */
-const navItems = [['home','Accueil','top'],['tasks','Tâches','tasks'],['cal','Calendrier','calBody'],['habits','Habitudes','habits'],['goals','Objectifs','goals'],['journal','Journal','journal'],['notes','Notes','notes'],['settings','Paramètres','settings']];
+const navItems = [['home','Accueil','top'],['tasks','Tâches','tasks'],['cal','Calendrier','cal'],['habits','Habitudes','habits'],['goals','Objectifs','goals'],['journal','Journal','journal'],['notes','Notes','notes'],['settings','Paramètres','settings']];
 $('nav').innerHTML = navItems.map(([i,l,t],k)=>`<a href="#" data-t="${t}" class="${k===0?'active':''}">${icon(i)}${l}</a>`).join('');
 $('nav').addEventListener('click', e=>{
   const a = e.target.closest('a'); if(!a) return; e.preventDefault();
   $('nav').querySelectorAll('a').forEach(x=>x.classList.remove('active')); a.classList.add('active');
   const t = a.dataset.t;
   if(t==='settings') return openSettings();
-  if(t==='top') return window.scrollTo({top:0,behavior:'smooth'});
-  const el = $(t); if(el) el.closest('.card').scrollIntoView({behavior:'smooth', block:'center'});
+  setView(t);
 });
+/* Affiche seulement les widgets de la rubrique choisie */
+const VIEWS = ['tasks','cal','habits','goals','journal','notes'];
+(function(){
+  const css = VIEWS.map(v=>`
+    .app[data-view="${v}"] [data-sec]:not([data-sec="${v}"]){display:none!important}
+    .app[data-view="${v}"] .stats:not(:has([data-sec="${v}"])),
+    .app[data-view="${v}"] .right:not(:has([data-sec="${v}"])),
+    .app[data-view="${v}"] .bottom:not(:has([data-sec="${v}"])),
+    .app[data-view="${v}"] .row2:not(:has([data-sec="${v}"])){display:none!important}`).join('');
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+})();
+function setView(v){
+  const app = document.querySelector('.app');
+  if(v==='top' || !VIEWS.includes(v)){ app.removeAttribute('data-view'); }
+  else app.setAttribute('data-view', v);
+  try{ sessionStorage.setItem('lp_view', v); }catch(e){}
+  $('nav').querySelectorAll('a').forEach(x=>x.classList.toggle('active', x.dataset.t===v));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
 function renderTexts(){
   const S = DB.settings;
@@ -710,13 +741,13 @@ function renderStats(){
   const gDone = DB.goals.filter(g=>g.p>=100).length;
   const gAvg = DB.goals.length ? Math.round(DB.goals.reduce((s,g)=>s+Number(g.p),0)/DB.goals.length) : 0;
   const cards = [
-    {b:'#B51A2B', i:'clip', si:'clip', l:'Tâches du jour', v:DB.tasks.length, f:`<b>↑ ${done} terminée${done>1?'s':''}</b>`},
-    {b:'#541A2E', i:'shield', si:'check', l:'Habitudes du jour', v:`${hDone}/${DB.habits.length}`, f:`<span>${cap(DOW[ti].toLowerCase())}. — coche-les plus bas</span>`},
-    {b:'#384358', i:'check', si:'check', l:'Objectifs atteints', v:`${gDone}/${DB.goals.length}`, f:`<div class="bar"><i style="width:${gAvg}%;background:#FFA586"></i></div><span style="color:#cfd5e6">${gAvg}%</span>`},
-    {b:'#FFA586', i:'rocket', si:'clock', l:'Temps de concentration', v:esc(DB.settings.focus), f:`<b>↑ ${esc(DB.settings.focusDelta)}</b>`, edit:true}
+    {sec:'tasks', b:'#B51A2B', i:'clip', si:'clip', l:'Tâches du jour', v:DB.tasks.length, f:`<b>↑ ${done} terminée${done>1?'s':''}</b>`},
+    {sec:'habits', b:'#541A2E', i:'shield', si:'check', l:'Habitudes du jour', v:`${hDone}/${DB.habits.length}`, f:`<span>${cap(DOW[ti].toLowerCase())}. — coche-les plus bas</span>`},
+    {sec:'goals', b:'#384358', i:'check', si:'check', l:'Objectifs atteints', v:`${gDone}/${DB.goals.length}`, f:`<div class="bar"><i style="width:${gAvg}%;background:#FFA586"></i></div><span style="color:#cfd5e6">${gAvg}%</span>`},
+    {sec:'tasks', b:'#FFA586', i:'rocket', si:'clock', l:'Temps de concentration', v:esc(DB.settings.focus), f:`<b>↑ ${esc(DB.settings.focusDelta)}</b>`, edit:true}
   ];
   $('stats').innerHTML = cards.map((c,k)=>`
-    <div class="card stat ${c.edit?'ed':''}" ${c.edit?'id="focusCard" title="Modifier"':''}>
+    <div class="card stat ${c.edit?'ed':''}" data-sec="${c.sec}" ${c.edit?'id="focusCard" title="Modifier"':''}>
       <div class="row"><div class="badge" style="background:${c.b}">${icon(c.i)}</div><span style="color:#FFA586">${icon(c.si,'style="width:22px;height:22px"')}</span></div>
       <div class="label">${c.l}</div>
       <div class="value">${c.v}</div>
@@ -936,6 +967,7 @@ $('addJournal').onclick = ()=>editJournal(null);
 /* ---------- Lancement ---------- */
 function renderAll(){ renderTexts(); renderStats(); renderCal(); renderTasks(); renderNotes(); renderWGoals(); renderHabits(); renderGoals(); renderJournal(); }
 renderAll();
+try{ const v = sessionStorage.getItem('lp_view'); if(v) setView(v); }catch(e){}
 
 /* =========================================================
    VERROUILLAGE — UN SEUL UTILISATEUR

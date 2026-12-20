@@ -143,7 +143,11 @@ svg{display:block}
 .add input{background:transparent;border:none;outline:none;font-size:11px;flex:1}
 .notes ul{list-style:none;display:flex;flex-direction:column;gap:9px}
 .notes li{font-size:11.5px;color:#d6dbea;display:flex;gap:8px}
-.notes li::before{content:"•";color:#d6dbea}
+.notes li{align-items:center;padding:2px 4px}
+.notes li .txt{flex:1}
+.notes li.done .txt,.jentry.done h4,.jentry.done p{text-decoration:line-through;color:var(--muted)}
+.jentry.done .thumb{opacity:.4}
+.jentry .chk{margin-right:-4px}
 .motiv-img{height:120px;border-radius:10px;overflow:hidden;position:relative;border:1px solid var(--line2)}
 .motiv-img svg{position:absolute;inset:0;width:100%;height:100%}
 .motiv-img p{position:absolute;left:14px;top:26px;font-size:14px;line-height:1.4;font-weight:500;max-width:62%}
@@ -574,6 +578,7 @@ const DEF = {
 const DB = {};
 ['settings','tasks','notes','events','habits','goals','wgoals','journal'].forEach(k => DB[k] = store.get(k, DEF[k]));
 DB.settings = {...DEF.settings, ...DB.settings};
+DB.notes = DB.notes.map(n => typeof n === 'string' ? {t:n, done:false} : n);
 const save = k => store.set(k, DB[k]);
 
 const TAGS = {Travail:'Work', Santé:'Health', Personnel:'Personal', Finance:'Finance', Études:'Personal2', Famille:'Personal2'};
@@ -817,17 +822,18 @@ $('search').addEventListener('input', renderTasks);
    NOTES RAPIDES
    ========================================================= */
 function renderNotes(){
-  $('notes').innerHTML = DB.notes.map((n,i)=>`<li class="ed" title="Modifier" data-i="${i}">${esc(n)}</li>`).join('');
+  $('notes').innerHTML = DB.notes.map((n,i)=>`<li class="ed ${n.done?'done':''}" title="Modifier" data-i="${i}"><button class="chk ${n.done?'on':''}" aria-label="Rayer"></button><span class="txt">${esc(n.t)}</span></li>`).join('');
 }
 $('notes').addEventListener('click', e=>{
   const li = e.target.closest('li'); if(!li) return; const i = +li.dataset.i;
-  openModal('Modifier la note', [{k:'n', label:'Note', type:'textarea', value:DB.notes[i]}],
-    data=>{ if(!data.n) return false; DB.notes[i]=data.n; save('notes'); renderNotes(); },
+  if(e.target.closest('.chk')){ DB.notes[i].done = !DB.notes[i].done; save('notes'); renderNotes(); return; }
+  openModal('Modifier la note', [{k:'n', label:'Note', type:'textarea', value:DB.notes[i].t}],
+    data=>{ if(!data.n) return false; DB.notes[i].t=data.n; save('notes'); renderNotes(); },
     ()=>{ DB.notes.splice(i,1); save('notes'); renderNotes(); });
 });
 $('addNote').addEventListener('submit', e=>{
   e.preventDefault(); const v=$('noteInput').value.trim(); if(!v) return;
-  DB.notes.push(v); $('noteInput').value=''; save('notes'); renderNotes();
+  DB.notes.push({t:v, done:false}); $('noteInput').value=''; save('notes'); renderNotes();
 });
 
 /* =========================================================
@@ -908,7 +914,7 @@ $('addGoal').onclick = ()=>editGoal(null);
 function renderJournal(){
   const list = [...DB.journal].sort((a,b)=>b.d.localeCompare(a.d));
   $('journal').innerHTML = list.map(j=>`
-    <div class="jentry ed" data-id="${j.id}" title="Modifier"><span class="d">${frDate(j.d)}</span><div class="thumb" style="background:${JGRAD[j.c%JGRAD.length]}"></div><div><h4>${esc(j.t)}</h4><p>${esc(j.p)}</p></div></div>`).join('')
+    <div class="jentry ed ${j.done?'done':''}" data-id="${j.id}" title="Modifier"><button class="chk ${j.done?'on':''}" aria-label="Rayer"></button><span class="d">${frDate(j.d)}</span><div class="thumb" style="background:${JGRAD[j.c%JGRAD.length]}"></div><div><h4>${esc(j.t)}</h4><p>${esc(j.p)}</p></div></div>`).join('')
     || '<p class="hint">Aucune entrée. Écris ta première !</p>';
 }
 function editJournal(j){
@@ -920,7 +926,11 @@ function editJournal(j){
   ], data=>{ if(!data.t) return false; Object.assign(j, data); if(isNew) DB.journal.push(j); save('journal'); renderJournal(); },
      isNew?null:()=>{ DB.journal = DB.journal.filter(x=>x.id!==j.id); save('journal'); renderJournal(); });
 }
-$('journal').addEventListener('click', e=>{ const r=e.target.closest('.jentry'); if(r) editJournal(DB.journal.find(x=>x.id===r.dataset.id)); });
+$('journal').addEventListener('click', e=>{
+  const r=e.target.closest('.jentry'); if(!r) return; const j = DB.journal.find(x=>x.id===r.dataset.id);
+  if(e.target.closest('.chk')){ j.done = !j.done; save('journal'); renderJournal(); return; }
+  editJournal(j);
+});
 $('addJournal').onclick = ()=>editJournal(null);
 
 /* ---------- Lancement ---------- */
